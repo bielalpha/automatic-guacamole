@@ -18,74 +18,31 @@ import {
     SidebarMenuSubItem,
 } from '@/components/ui/sidebar';
 
-import { useDraggable } from '@neodrag/react';
 import { useReactFlow } from '@xyflow/react';
-import { useCallback, useRef, useState } from 'react';
+import { useCallback } from 'react';
 import { cn } from '../lib/utils.js';
 
 let id = 0;
 const getId = () => `dndnode_${id++}`;
 
-function DraggableNode({ className, children, nodeType, onDrop }) {
-    const draggableRef = useRef(null);
-    const [position, setPosition] = useState({ x: 0, y: 0 });
-
-    useDraggable(draggableRef, {
-        position: position,
-        onDrag: ({ offsetX, offsetY }) => {
-            // Calculate position relative to the viewport
-            setPosition({
-                x: offsetX,
-                y: offsetY,
-            });
-        },
-        onDragEnd: ({ event }) => {
-            setPosition({ x: 0, y: 0 });
-            onDrop(nodeType, {
-                x: event.clientX,
-                y: event.clientY,
-            });
-        },
-    });
+function DraggableNode({ className, children, nodeType, label }) {
+    const handleDragStart = (e) => {
+        e.dataTransfer.effectAllowed = 'move';
+        e.dataTransfer.setData('application/reactflow', JSON.stringify({ nodeType, label }));
+    };
 
     return (
-        <div className={cn('dndnode', className)} ref={draggableRef}>
+        <div
+            className={cn('dndnode cursor-grab active:cursor-grabbing', className)}
+            draggable
+            onDragStart={handleDragStart}
+        >
             {children}
         </div>
     );
 }
 
 export function NavMain({ items }) {
-    const { setNodes, screenToFlowPosition } = useReactFlow();
-
-    const handleNodeDrop = useCallback(
-        (nodeType, screenPosition) => {
-            const flow = document.querySelector('.react-flow');
-            const flowRect = flow?.getBoundingClientRect();
-            const isInFlow =
-                flowRect &&
-                screenPosition.x >= flowRect.left &&
-                screenPosition.x <= flowRect.right &&
-                screenPosition.y >= flowRect.top &&
-                screenPosition.y <= flowRect.bottom;
-
-            // Create a new node and add it to the flow
-            if (isInFlow) {
-                const position = screenToFlowPosition(screenPosition);
-
-                const newNode = {
-                    id: getId(),
-                    type: nodeType,
-                    position,
-                    data: { label: `${nodeType} node` },
-                };
-
-                setNodes((nds) => nds.concat(newNode));
-            }
-        },
-        [setNodes, screenToFlowPosition],
-    );
-
     return (
         <SidebarGroup>
             <SidebarGroupLabel>Platform</SidebarGroupLabel>
@@ -112,14 +69,10 @@ export function NavMain({ items }) {
                                             <DraggableNode
                                                 className="input"
                                                 nodeType="input"
-                                                onDrop={handleNodeDrop}
+                                                label={subItem.title}
                                             >
                                                 <SidebarMenuSubButton asChild>
-                                                    <a href={subItem.url}>
-                                                        <span>
-                                                            {subItem.title}
-                                                        </span>
-                                                    </a>
+                                                    <span>{subItem.title}</span>
                                                 </SidebarMenuSubButton>
                                             </DraggableNode>
                                         </SidebarMenuSubItem>
