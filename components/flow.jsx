@@ -6,7 +6,6 @@ import {
     Connection,
     Controls,
     ReactFlow,
-    ReactFlowProvider,
     addEdge,
     useEdgesState,
     useNodesState,
@@ -55,10 +54,8 @@ function DnDFlow() {
     );
 }
 
-const Flow = () => (
-    <ReactFlowProvider>
-        <DnDFlow />
-    </ReactFlowProvider>
-);
+// `Flow` now simply renders the DnDFlow component; the provider
+// is applied at a higher level (e.g. in app/page.jsx).
+const Flow = DnDFlow;
 
 export default Flow;

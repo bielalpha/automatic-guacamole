@@ -1,0 +1,4 @@
+/* Minimal xy theme fallback to satisfy import and avoid parser errors */
+:root {
+  --xy-theme-placeholder: 1;
+}
